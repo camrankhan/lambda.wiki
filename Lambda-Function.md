@@ -1,33 +1,35 @@
-> var AWS = require('aws-sdk');
-> var kms = new AWS.KMS();
+`'use strict';`
 
-> exports.handler = (event, context, callback) => {
->     const request = event.Records[0].cf.request;
->     const uri_orig = request.uri;
+`var AWS = require('aws-sdk');`
+`var kms = new AWS.KMS();`
 
->     if( request.uri.match('/documents_property/') ){
->         decryptValue( request, uri_orig.replace('/documents_property/', '') , 'UpLoaDs/documents/property/', callback );
->         return;
->     }
+`exports.handler = (event, context, callback) => {`
+    `const request = event.Records[0].cf.request;`
+    `const uri_orig = request.uri;`
 
->     if( request.uri.match('/inspection_report/') ){
->         request.uri = uri_orig.replace('/inspection_report/', 'UpLoaDs/files/inspection/');
->     }
+    `if( request.uri.match('/documents_property/') ){`
+        `decryptValue( request, uri_orig.replace('/documents_property/', '') , 'UpLoaDs/documents/property/', callback );`
+        `return;`
+    `}`
 
->     callback(null, request);
-> };
+    `if( request.uri.match('/inspection_report/') ){`
+        `request.uri = uri_orig.replace('/inspection_report/', 'UpLoaDs/files/inspection/');`
+    `}`
 
-> function decryptValue( request, encrypted, destination_path, callback ){
->     encrypted = unescape(encrypted);
+    `callback(null, request);`
+`};`
 
->     kms.decrypt({CiphertextBlob: new Buffer(encrypted, 'base64')}, (err, data) => {
->         if( err ){
->             console.log('Decrypt error:', err);
->             return callback(err);
->         }
+`function decryptValue( request, encrypted, destination_path, callback ){`
+    `encrypted = unescape(encrypted);`
 
->         var decrypted = data.Plaintext.toString('ascii');
->         request.uri = destination_path + decrypted;
->         callback(null, request);
->     });
-> }
+    `kms.decrypt({CiphertextBlob: new Buffer(encrypted, 'base64')}, (err, data) => {`
+        `if( err ){`
+            `console.log('Decrypt error:', err);`
+            `return callback(err);`
+        `}`
+
+        `var decrypted = data.Plaintext.toString('ascii');`
+        `request.uri = destination_path + decrypted;`
+        `callback(null, request);`
+    `});`
+`}`
